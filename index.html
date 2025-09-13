@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive Stopwatch</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e1e2f, #12121a);
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 10px;
+      color: #fff;
+    }
+
+    .stopwatch {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      background: rgba(44, 44, 68, 0.9);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .time {
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      font-weight: bold;
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .buttons button {
+      flex: 1 1 calc(50% - 10px);
+      min-width: 120px;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 12px;
+      background: #4cafef;
+      color: white;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .buttons button:hover {
+      background: #2196f3;
+      transform: translateY(-2px);
+      box-shadow: 0px 5px 15px rgba(33, 150, 243, 0.5);
+    }
+
+    .buttons button:active {
+      transform: scale(0.95);
+    }
+
+    .laps {
+      margin-top: 20px;
+      max-height: 180px;
+      overflow-y: auto;
+      text-align: left;
+      padding-right: 5px;
+    }
+
+    .laps div {
+      padding: 8px;
+      border-bottom: 1px solid #444;
+      font-size: 0.95rem;
+      opacity: 0;
+      animation: slideIn 0.3s forwards;
+    }
+
+    /* Scrollbar styling */
+    .laps::-webkit-scrollbar {
+      width: 6px;
+    }
+    .laps::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 3px;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+    @keyframes pulse {
+      from {color: #ffffff;}
+      to {color: #4cafef;}
+    }
+
+    @keyframes slideIn {
+      from {opacity: 0; transform: translateX(-20px);}
+      to {opacity: 1; transform: translateX(0);}
+    }
+
+    /* Mobile-friendly */
+    @media (max-width: 480px) {
+      .time {
+        font-size: 2.2rem;
+      }
+      .buttons button {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stopwatch">
+    <div class="time" id="display">00:00.000</div>
+    <div class="buttons">
+      <button id="start">Start</button>
+      <button id="pause">Pause</button>
+      <button id="reset">Reset</button>
+      <button id="lap">Lap</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+
+    const display = document.getElementById("display");
+    const laps = document.getElementById("laps");
+
+    function formatTime(ms) {
+      let date = new Date(ms);
+      let minutes = String(date.getUTCMinutes()).padStart(2, '0');
+      let seconds = String(date.getUTCSeconds()).padStart(2, '0');
+      let milliseconds = String(date.getUTCMilliseconds()).padStart(3, '0');
+      return `${minutes}:${seconds}.${milliseconds}`;
+    }
+
+    function startTimer() {
+      if (!timerInterval) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          display.textContent = formatTime(elapsedTime);
+        }, 10);
+      }
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      elapsedTime = 0;
+      display.textContent = "00:00.000";
+      laps.innerHTML = "";
+    }
+
+    function addLap() {
+      if (elapsedTime === 0) return;
+      let lapTime = document.createElement("div");
+      lapTime.textContent = formatTime(elapsedTime);
+      laps.prepend(lapTime); // latest lap on top
+    }
+
+    document.getElementById("start").addEventListener("click", startTimer);
+    document.getElementById("pause").addEventListener("click", pauseTimer);
+    document.getElementById("reset").addEventListener("click", resetTimer);
+    document.getElementById("lap").addEventListener("click", addLap);
+  </script>
+</body>
+</html>
